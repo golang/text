@@ -177,6 +177,9 @@ var punycodeErrorTestCases = [...]string{
 	"decode 9999999999a",  // "9999999999a" overflows the int32 calculation.
 	"decode " + strings.Repeat("a", 1025) + "-",
 	"decode " + strings.Repeat("a", 1025) + "-a",
+	"decode が-",     // Basic code points must be ASCII.
+	"decode aが-kva", // Basic code points must be ASCII.
+	"decode \xff-",  // Invalid UTF-8 is not ASCII either.
 
 	"encode " + strings.Repeat("a", 1024) + "\uff00",
 	"encode " + strings.Repeat("\uff00", 1025),
