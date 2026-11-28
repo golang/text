@@ -121,12 +121,32 @@ func (i *iter) Next() bool {
 	return false
 }
 
+var regionByCode [26 * 26]language.Region
+
+func init() {
+	var seen [26 * 26]bool
+	for i := range regionData {
+		hi := byte(regionData[i].region >> 8)
+		lo := byte(regionData[i].region)
+		if hi < 'A' || hi > 'Z' || lo < 'A' || lo > 'Z' {
+			continue
+		}
+		idx := int(hi-'A')*26 + int(lo-'A')
+		if seen[idx] {
+			continue
+		}
+		seen[idx] = true
+		regionByCode[idx] = language.MustParseRegion(string([]byte{hi, lo}))
+	}
+}
+
 func (r *regionInfo) Region() language.Region {
-	// TODO: this could be much faster.
-	var buf [2]byte
-	buf[0] = uint8(r.region >> 8)
-	buf[1] = uint8(r.region)
-	return language.MustParseRegion(string(buf[:]))
+	hi := byte(r.region >> 8)
+	lo := byte(r.region)
+	if hi < 'A' || hi > 'Z' || lo < 'A' || lo > 'Z' {
+		return language.MustParseRegion(string([]byte{hi, lo}))
+	}
+	return regionByCode[int(hi-'A')*26+int(lo-'A')]
 }
 
 func (r *regionInfo) Unit() Unit {
