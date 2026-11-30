@@ -282,7 +282,10 @@ func makeEntry(ri *runeInfo) {
 		return
 	}
 
-	if string(ri.FoldFull) == ri.mapping(cUpper) {
+	// An uppercase rune without a CaseFolding.txt entry folds to itself, not
+	// to its lowercase mapping (for example, Cherokee).
+	if string(ri.FoldFull) == ri.mapping(cUpper) ||
+		ri.CaseMode == cUpper && len(ri.FoldFull) == 0 && mapped != orig {
 		ri.entry |= inverseFoldBit
 	}
 
@@ -655,10 +658,12 @@ func genTablesTest() {
 
 	// <code>; <type>; <runes>
 	table := map[rune]struct{ simple, full, special string }{}
+	hasFold := map[rune]bool{}
 	parse("CaseFolding.txt", func(p *ucd.Parser) {
 		r := p.Rune(0)
 		t := p.String(1)
 		v := string(p.Runes(2))
+		hasFold[r] = true
 		if t != "T" && v == string(unicode.ToLower(r)) {
 			return
 		}
@@ -676,6 +681,13 @@ func genTablesTest() {
 		}
 		table[r] = x
 	})
+	// A cased rune that has no CaseFolding.txt entry folds to itself.
+	// Record the ones where that is not the lowercase mapping.
+	for r := rune(0); r < 0x10FFFF; r++ {
+		if !hasFold[r] && unicode.ToLower(r) != r {
+			table[r] = struct{ simple, full, special string }{string(r), string(r), ""}
+		}
+	}
 	fmt.Fprintln(w, "\tfoldMap = map[rune]struct{ simple, full, special string }{")
 	for r := rune(0); r < 0x10FFFF; r++ {
 		x, ok := table[r]
