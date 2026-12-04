@@ -10,7 +10,8 @@ type CompactCoreInfo uint32
 // GetCompactCore generates a uint32 value that is guaranteed to be unique for
 // different language, region, and script values.
 func GetCompactCore(t Tag) (cci CompactCoreInfo, ok bool) {
-	if t.LangID > langNoIndexOffset {
+	// The script has eight bits; not all script IDs fit.
+	if t.LangID > langNoIndexOffset || t.ScriptID > 0xff {
 		return 0, false
 	}
 	cci |= CompactCoreInfo(t.LangID) << (8 + 12)
