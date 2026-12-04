@@ -81,6 +81,9 @@ var compactTests = []compactTest{
 	{"nl-Latn-NO-u-co-phonebk", nlIndex, false},
 	{"nl-Latn-NO-valencia", nlIndex, false},
 	{"nl-Latn-NO-oxendict", nlIndex, false},
+	// The script ID does not fit in a core tag.
+	{"sv-Zmth", 0, false},
+	{"en-Zmth-US", 0, false},
 	{"sh", shIndex, true}, // From plural rules.
 }
 
@@ -99,6 +102,15 @@ func TestLanguageID(t *testing.T) {
 		x, ok := LanguageID(mustParse(tt.tag))
 		if ID(x) != tt.index || ok != tt.ok {
 			t.Errorf("%s: got %d, %v; want %d %v", tt.tag, x, ok, tt.index, tt.ok)
+		}
+	}
+}
+
+func TestScriptIDOutOfRange(t *testing.T) {
+	// The IDs of these scripts do not fit in a language.CompactCoreInfo.
+	for _, s := range []string{"sv-Zmth", "ozm-Zzzz", "en-Zmth-US", "ssy-Zmth"} {
+		if got := mustParse(s).Tag().String(); got != s {
+			t.Errorf("Make(%q).Tag() = %q; want %q", s, got, s)
 		}
 	}
 }
