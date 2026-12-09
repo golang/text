@@ -230,7 +230,7 @@ func (t *caseTrie) lookupStringUnsafe(s string) uint16 {
 	return 0
 }
 
-// caseTrie. Total size: 14000 bytes (13.67 KiB). Checksum: 76c852e9b991a172.
+// caseTrie. Total size: 14000 bytes (13.67 KiB). Checksum: 5e048b7007ed6989.
 type caseTrie struct{}
 
 func newCaseTrie(i int) *caseTrie {
@@ -1210,13 +1210,13 @@ var sparseValues = [1643]valueRange{
 	{value: 0x0024, lo: 0x9d, hi: 0x9f},
 	// Block 0x3d, offset 0x1db
 	{value: 0x0010, lo: 0x80, hi: 0x8f},
-	{value: 0x7453, lo: 0xa0, hi: 0xaf},
-	{value: 0x7853, lo: 0xb0, hi: 0xbf},
+	{value: 0x74d3, lo: 0xa0, hi: 0xaf},
+	{value: 0x78d3, lo: 0xb0, hi: 0xbf},
 	// Block 0x3e, offset 0x1de
-	{value: 0x7c53, lo: 0x80, hi: 0x8f},
-	{value: 0x8053, lo: 0x90, hi: 0x9f},
-	{value: 0x7c53, lo: 0xa0, hi: 0xaf},
-	{value: 0x0813, lo: 0xb0, hi: 0xb5},
+	{value: 0x7cd3, lo: 0x80, hi: 0x8f},
+	{value: 0x80d3, lo: 0x90, hi: 0x9f},
+	{value: 0x7cd3, lo: 0xa0, hi: 0xaf},
+	{value: 0x0893, lo: 0xb0, hi: 0xb5},
 	{value: 0x0892, lo: 0xb8, hi: 0xbd},
 	// Block 0x3f, offset 0x1e3
 	{value: 0x0010, lo: 0x81, hi: 0xbf},

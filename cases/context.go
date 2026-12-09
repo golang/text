@@ -337,7 +337,9 @@ func foldFull(c *context) bool {
 	}
 	ct := c.caseType()
 	if c.info&exceptionBit == 0 {
-		if ct != cLower || c.info&inverseFoldBit != 0 {
+		// The fold is the uppercase form if inverseFoldBit is set and the
+		// lowercase form otherwise.
+		if (ct == cLower) == (c.info&inverseFoldBit != 0) {
 			return c.copyXOR()
 		}
 		return c.copy()
@@ -360,7 +362,7 @@ func isFoldFull(c *context) bool {
 	}
 	ct := c.caseType()
 	if c.info&exceptionBit == 0 {
-		if ct != cLower || c.info&inverseFoldBit != 0 {
+		if (ct == cLower) == (c.info&inverseFoldBit != 0) {
 			c.err = transform.ErrEndOfSpan
 			return false
 		}

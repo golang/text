@@ -49,3 +49,17 @@ func TestFold(t *testing.T) {
 		// })
 	}
 }
+
+func TestFoldCherokee(t *testing.T) {
+	// Both cases of a Cherokee letter fold to the uppercase form
+	// (golang/go#83513).
+	const upper, lower = "ᎠᏵ", "ꭰᏽ"
+	for _, s := range []string{upper, lower} {
+		if got := Fold().String(s); got != upper {
+			t.Errorf("Fold().String(%+q) = %+q; want %+q", s, got, upper)
+		}
+	}
+	if n, err := Fold().Span([]byte(upper), true); n != len(upper) || err != nil {
+		t.Errorf("Fold().Span(%+q) = %d, %v; want %d, nil", upper, n, err, len(upper))
+	}
+}
