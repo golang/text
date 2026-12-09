@@ -71,13 +71,6 @@ func (src *source) tail(sz int) {
 	}
 }
 
-func (src *source) nfd(buf []byte, end int) []byte {
-	if src.bytes == nil {
-		return norm.NFD.AppendString(buf[:0], src.str[:end])
-	}
-	return norm.NFD.Append(buf[:0], src.bytes[:end]...)
-}
-
 func (src *source) rune() (r rune, sz int) {
 	if src.bytes == nil {
 		return utf8.DecodeRuneInString(src.str)
@@ -104,19 +97,11 @@ func (t *Table) appendNext(w []Elem, src source) (res []Elem, n int) {
 		if ce == 0 {
 			r, _ := src.rune()
 			const (
-				hangulSize  = 3
 				firstHangul = 0xAC00
 				lastHangul  = 0xD7A3
 			)
 			if r >= firstHangul && r <= lastHangul {
-				// TODO: performance can be considerably improved here.
-				n = sz
-				var buf [16]byte // Used for decomposing Hangul.
-				for b := src.nfd(buf[:0], hangulSize); len(b) > 0; b = b[sz:] {
-					ce, sz = t.Index.lookup(b)
-					w = append(w, ce)
-				}
-				return w, n
+				return appendDecomposedHangul(w, t, r), sz
 			}
 			ce = makeImplicitCE(implicitPrimary(r))
 		}
@@ -149,6 +134,33 @@ func (t *Table) appendNext(w []Elem, src source) (res []Elem, n int) {
 		}
 	}
 	return w, sz
+}
+
+func appendDecomposedHangul(w []Elem, t *Table, r rune) []Elem {
+	const (
+		hangulBase = 0xAC00
+		jamoLBase  = 0x1100
+		jamoVBase  = 0x1161
+		jamoTBase  = 0x11A7
+		jamoVCount = 21
+		jamoTCount = 28
+	)
+	r -= hangulBase
+	trail := r % jamoTCount
+	r /= jamoTCount
+	var buf [9]byte
+	n := utf8.EncodeRune(buf[:], jamoLBase+r/jamoVCount)
+	n += utf8.EncodeRune(buf[n:], jamoVBase+r%jamoVCount)
+	if trail != 0 {
+		n += utf8.EncodeRune(buf[n:], jamoTBase+trail)
+	}
+	b := buf[:n]
+	for len(b) > 0 {
+		ce, sz := t.Index.lookup(b)
+		w = append(w, ce)
+		b = b[sz:]
+	}
+	return w
 }
 
 func (t *Table) appendExpansion(w []Elem, ce Elem) []Elem {
