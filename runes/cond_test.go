@@ -116,7 +116,7 @@ func testConditional(t *testing.T, f func(rt *unicode.RangeTable, t, f spanforme
 		szDst:   2,
 		atEOF:   false,
 		in:      "A\xc2",
-		out:     "a",
+		out:     "", // a may end in a final sigma
 		outFull: "a\xc2",
 		err:     transform.ErrShortSrc,
 		errSpan: transform.ErrEndOfSpan,
@@ -126,7 +126,7 @@ func testConditional(t *testing.T, f func(rt *unicode.RangeTable, t, f spanforme
 		szDst:   2,
 		atEOF:   false,
 		in:      "a\xc2",
-		out:     "a",
+		out:     "", // a may end in a final sigma
 		outFull: "a\xc2",
 		err:     transform.ErrShortSrc,
 		errSpan: transform.ErrShortSrc,
@@ -240,10 +240,10 @@ func testConditional(t *testing.T, f func(rt *unicode.RangeTable, t, f spanforme
 		szDst:   12000,
 		atEOF:   false,
 		in:      strings.Repeat("HELLO", 2000),
-		out:     strings.Repeat("hello", 2000),
+		out:     strings.Repeat("hello", 2000)[:9999], // o may end in a final sigma
 		outFull: strings.Repeat("hello", 2000),
 		errSpan: transform.ErrEndOfSpan,
-		err:     nil,
+		err:     transform.ErrShortSrc,
 		t:       lower,
 	}, {
 		desc:    "large input non-ASCII",

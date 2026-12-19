@@ -177,6 +177,11 @@ func (t *cond) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, err error
 		nDst2, nSrc2, err2 := current.Transform(dst[nDst:], src[nSrc:p], atEnd || (atEOF && p == len(src)))
 		nDst += nDst2
 		nSrc += nSrc2
+		if err2 == transform.ErrShortSrc && nSrc2 > 0 && !atEnd && p < len(src) {
+			// The run was cut at maxChunk: continue it from nSrc.
+			p = nSrc
+			continue
+		}
 		if err2 != nil {
 			return nDst, nSrc, err2
 		}

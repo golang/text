@@ -234,7 +234,10 @@ type undLowerCaser struct{ transform.NopResetter }
 func (t undLowerCaser) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, err error) {
 	c := context{dst: dst, src: src, atEOF: atEOF}
 
-	for isInterWord := true; c.next(); {
+	isInterWord := true
+	var w lastCased
+	for c.next() {
+		dst0, src0, cased := c.nDst, c.nSrc, c.info.isCased()
 		if isInterWord {
 			if c.info.isCased() {
 				if !lower(&c) {
@@ -259,8 +262,9 @@ func (t undLowerCaser) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, e
 			}
 		}
 		c.checkpoint()
+		w.update(&c, !isInterWord, cased, dst0, src0)
 	}
-	return c.ret()
+	return c.retLower(!isInterWord, w)
 }
 
 func (t undLowerCaser) Span(src []byte, atEOF bool) (n int, err error) {
@@ -286,7 +290,10 @@ func (t *lowerCaser) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, err
 	t.context = context{dst: dst, src: src, atEOF: atEOF}
 	c := &t.context
 
-	for isInterWord := true; c.next(); {
+	isInterWord := true
+	var w lastCased
+	for c.next() {
+		dst0, src0, cased := c.nDst, c.nSrc, c.info.isCased()
 		if isInterWord {
 			if c.info.isCased() {
 				if !t.first(c) {
@@ -307,8 +314,58 @@ func (t *lowerCaser) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, err
 			}
 		}
 		c.checkpoint()
+		w.update(c, !isInterWord, cased, dst0, src0)
 	}
-	return c.ret()
+	return c.retLower(!isInterWord, w)
+}
+
+// lastCased is the checkpoint before the last cased rune of the word a lower
+// caser is in, and the number of case ignorables transformed since.
+type lastCased struct {
+	dst, src   int
+	ignorables int
+}
+
+// update records the rune just transformed, which started at checkpoint
+// (dst, src), if it was checkpointed. A final sigma consumes the case
+// ignorables that follow it.
+func (w *lastCased) update(c *context, inWord, cased bool, dst, src int) {
+	if !inWord || c.err != nil {
+		return
+	}
+	if !cased {
+		w.ignorables++
+		return
+	}
+	_, size := utf8.DecodeRune(c.src[src:])
+	*w = lastCased{dst, src, utf8.RuneCount(c.src[src+size : c.nSrc])}
+}
+
+// retLower is ret for the lower casers. A Σ ends a word only if a cased rune
+// precedes it, so if a lower caser stops inside a word before atEOF, it
+// returns before the last cased rune of the word and the case ignorables
+// after it, to be cased again with what follows; otherwise a Σ that starts
+// the next src would begin a new word. Fewer than maxIgnorable case
+// ignorables are held back.
+func (c *context) retLower(inWord bool, w lastCased) (nDst, nSrc int, err error) {
+	nDst, nSrc, err = c.ret()
+	if !inWord || (c.atEOF && err == nil) || w.ignorables >= maxIgnorable || w.src >= nSrc {
+		return nDst, nSrc, err
+	}
+	if err == transform.ErrShortDst {
+		// The rune at nSrc is known: only a Σ or a case ignorable needs
+		// the context of the word.
+		next := c.src[nSrc:]
+		v, _ := trie.lookup(next)
+		if i := info(v); string(next[:min(len(next), len("Σ"))]) != "Σ" &&
+			(i.isCased() || i.isNotCasedAndNotCaseIgnorable()) {
+			return nDst, nSrc, err
+		}
+	}
+	if err == nil {
+		err = transform.ErrShortSrc
+	}
+	return w.dst, w.src, err
 }
 
 // titleCaser implements the Transformer interface. Title casing algorithms
