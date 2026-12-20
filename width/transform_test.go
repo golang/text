@@ -365,6 +365,17 @@ func TestWiden(t *testing.T) {
 		nSpan:   5,
 		errSpan: nil,
 	}, {
+		desc:    "invalid byte followed by narrow rune some span",
+		src:     "ａ\xf70",
+		nBuf:    10,
+		dst:     "ａ\xf7０",
+		nDst:    7,
+		nSrc:    5,
+		atEOF:   true,
+		err:     nil,
+		nSpan:   4,
+		errSpan: transform.ErrEndOfSpan,
+	}, {
 		desc:    "exact fit dst",
 		src:     "a!",
 		nBuf:    6,

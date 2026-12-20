@@ -26,10 +26,9 @@ func (foldTransform) Span(src []byte, atEOF bool) (n int, err error) {
 		if size == 0 { // incomplete UTF-8 encoding
 			if !atEOF {
 				err = transform.ErrShortSrc
-			} else {
-				n = len(src)
+				break
 			}
-			break
+			size = 1 // gobble 1 byte, as Transform does
 		}
 		if elem(v)&tagNeedsFold != 0 {
 			err = transform.ErrEndOfSpan
@@ -108,10 +107,9 @@ func (narrowTransform) Span(src []byte, atEOF bool) (n int, err error) {
 		if size == 0 { // incomplete UTF-8 encoding
 			if !atEOF {
 				err = transform.ErrShortSrc
-			} else {
-				n = len(src)
+				break
 			}
-			break
+			size = 1 // gobble 1 byte, as Transform does
 		}
 		if k := elem(v).kind(); byte(v) == 0 || k != EastAsianFullwidth && k != EastAsianWide && k != EastAsianAmbiguous {
 		} else {
@@ -188,10 +186,9 @@ func (wideTransform) Span(src []byte, atEOF bool) (n int, err error) {
 		if size == 0 { // incomplete UTF-8 encoding
 			if !atEOF {
 				err = transform.ErrShortSrc
-			} else {
-				n = len(src)
+				break
 			}
-			break
+			size = 1 // gobble 1 byte, as Transform does
 		}
 		if k := elem(v).kind(); byte(v) == 0 || k != EastAsianHalfwidth && k != EastAsianNarrow {
 		} else {
