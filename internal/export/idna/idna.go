@@ -742,6 +742,7 @@ var joinStates = [][numJoinTypes]joinState{
 		joiningT: stateBefore,
 	},
 	stateAfter: {
+		0:          stateFAIL,
 		joiningL:   stateFAIL,
 		joiningD:   stateBefore,
 		joiningT:   stateAfter,

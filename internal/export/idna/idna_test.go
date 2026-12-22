@@ -290,6 +290,11 @@ func TestLabelErrors(t *testing.T) {
 		{joiners, "\u200d\xe2\x80", "", "P1"},
 		{joiners, "\u200c\xe2\x80", "", "P1"},
 		{joiners, "\u200d\xed", "", "P1"},
+		// A ZWNJ is valid between joining characters, but not before a
+		// character that does not join (RFC 5892, Appendix A.1).
+		{joiners, "\u0628\u200c\u0628", encode("\u0628\u200c\u0628"), ""},
+		{joiners, "\u0628\u200c\u05d2", encode("\u0628\u200c\u05d2"), "C"},
+		{joiners, "\u0628\u200ca", encode("\u0628\u200ca"), "C"},
 	}
 
 	for _, tc := range testCases {
