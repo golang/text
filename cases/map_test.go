@@ -7,9 +7,11 @@ package cases
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"path"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"unicode/utf8"
 
 	"golang.org/x/text/internal/testtext"
@@ -314,6 +316,37 @@ func TestHandover(t *testing.T) {
 				t.Errorf("got %q; want %q", got, want)
 			}
 		})
+	}
+}
+
+// TestLowerFinalSigmaShortSrc tests that a Σ at the start of src still sees
+// the word it ends.
+func TestLowerFinalSigmaShortSrc(t *testing.T) {
+	for _, tag := range []language.Tag{language.Und, language.Greek, language.Turkish, language.Lithuanian} {
+		for _, src := range []string{"ΟΔΟΣ", "ΟΔΟΣ.", "ΑΣ ΒΣ", "Α'Σ", "ΑΣΑ", "Σ", "ΌΣΟΣ σς"} {
+			c := Lower(tag)
+			want := c.String(src)
+			got, err := io.ReadAll(transform.NewReader(iotest.OneByteReader(strings.NewReader(src)), c))
+			if err != nil || string(got) != want {
+				t.Errorf("%v: %q: got %q, %v; want %q", tag, src, got, err, want)
+			}
+		}
+	}
+}
+
+// TestLowerFinalSigmaString tests a final Σ that falls on a chunk boundary
+// of transform.String.
+func TestLowerFinalSigmaString(t *testing.T) {
+	// The Σ of ΤΙΣ starts at byte 128.
+	const src = "ΚΑΘΕ ΑΝΘΡΩΠΟΣ ΔΙΚΑΙΟΥΤΑΙ ΝΑ ΕΠΙΚΑΛΕΙΤΑΙ ΟΛΑ ΤΑ ΔΙΚΑΙΩΜΑΤΑ ΚΑΙ ΟΛΕΣ ΤΙΣ ΕΛΕΥΘΕΡΙΕΣ"
+	const want = "καθε ανθρωπος δικαιουται να επικαλειται ολα τα δικαιωματα και ολες τις ελευθεριες"
+	if i := strings.Index(src, "ΤΙΣ") + len("ΤΙ"); i != 128 {
+		t.Fatalf("Σ starts at byte %d; want 128", i)
+	}
+	for _, tag := range []language.Tag{language.Und, language.Greek, language.Turkish, language.Lithuanian} {
+		if got := Lower(tag).String(src); got != want {
+			t.Errorf("%v: got %q; want %q", tag, got, want)
+		}
 	}
 }
 
