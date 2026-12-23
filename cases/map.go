@@ -346,7 +346,8 @@ func (w *lastCased) update(c *context, inWord, cased bool, dst, src int) {
 // returns before the last cased rune of the word and the case ignorables
 // after it, to be cased again with what follows; otherwise a Σ that starts
 // the next src would begin a new word. Fewer than maxIgnorable case
-// ignorables are held back.
+// ignorables are held back: after maxIgnorable or more of them, a Σ that
+// starts the next src is lowercased to σ, as it was before.
 func (c *context) retLower(inWord bool, w lastCased) (nDst, nSrc int, err error) {
 	nDst, nSrc, err = c.ret()
 	if !inWord || (c.atEOF && err == nil) || w.ignorables >= maxIgnorable || w.src >= nSrc {
