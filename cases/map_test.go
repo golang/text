@@ -334,6 +334,22 @@ func TestLowerFinalSigmaShortSrc(t *testing.T) {
 	}
 }
 
+// TestLowerFinalSigmaString tests a final Σ that falls on a chunk boundary
+// of transform.String.
+func TestLowerFinalSigmaString(t *testing.T) {
+	// The Σ of ΤΙΣ starts at byte 128.
+	const src = "ΚΑΘΕ ΑΝΘΡΩΠΟΣ ΔΙΚΑΙΟΥΤΑΙ ΝΑ ΕΠΙΚΑΛΕΙΤΑΙ ΟΛΑ ΤΑ ΔΙΚΑΙΩΜΑΤΑ ΚΑΙ ΟΛΕΣ ΤΙΣ ΕΛΕΥΘΕΡΙΕΣ"
+	const want = "καθε ανθρωπος δικαιουται να επικαλειται ολα τα δικαιωματα και ολες τις ελευθεριες"
+	if i := strings.Index(src, "ΤΙΣ") + len("ΤΙ"); i != 128 {
+		t.Fatalf("Σ starts at byte %d; want 128", i)
+	}
+	for _, tag := range []language.Tag{language.Und, language.Greek, language.Turkish, language.Lithuanian} {
+		if got := Lower(tag).String(src); got != want {
+			t.Errorf("%v: got %q; want %q", tag, got, want)
+		}
+	}
+}
+
 // minBufSize is the size of the buffer by which the casing operation in
 // this package are guaranteed to make progress.
 const minBufSize = norm.MaxSegmentSize
