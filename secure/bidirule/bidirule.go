@@ -238,7 +238,7 @@ func (t *Transformer) Span(src []byte, atEOF bool) (n int, err error) {
 			break
 		}
 		err = ErrInvalid
-	case !t.isFinal():
+	case atEOF && !t.isFinal():
 		err = ErrInvalid
 	}
 	return n, err
