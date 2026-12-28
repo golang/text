@@ -6,6 +6,7 @@ package bidirule
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"golang.org/x/text/transform"
@@ -848,4 +849,43 @@ var testCases = [][]ruleTest{
 		n:   0,
 		err: ErrInvalid,
 	}},
+}
+
+func TestTransformByteByByte(t *testing.T) {
+	doTests(t, func(t *testing.T, tc ruleTest) {
+		if tc.szDst > 0 {
+			return
+		}
+		r := New()
+		dst := make([]byte, len(tc.in))
+		var pending []byte
+		var err error
+		for i := 0; i < len(tc.in) && err == nil; i++ {
+			pending = append(pending, tc.in[i])
+			var n int
+			_, n, err = r.Transform(dst, pending, false)
+			pending = pending[n:]
+			if err == transform.ErrShortSrc {
+				err = nil
+			}
+		}
+		if err == nil {
+			_, _, err = r.Transform(dst, pending, true)
+		}
+		if err != tc.err {
+			t.Errorf("error was %v; want %v", err, tc.err)
+		}
+	})
+}
+
+func TestTransformStringChunkBoundary(t *testing.T) {
+	for n := 1; n < 300; n++ {
+		s := strings.Repeat("a", n) + "-b"
+		if _, _, err := transform.String(New(), s); err != nil {
+			t.Fatalf("%d: got %v; want nil", n, err)
+		}
+	}
+	if _, _, err := transform.String(New(), strings.Repeat("a", 127)+"-"); err != ErrInvalid {
+		t.Errorf("got %v; want %v", err, ErrInvalid)
+	}
 }
