@@ -317,6 +317,30 @@ func TestHandover(t *testing.T) {
 	}
 }
 
+func TestTitleFinalSigmaSplit(t *testing.T) {
+	for _, src := range []string{"aΣ.'x", "aΣ..x", "aΣ.", "aΣ'.x", "ΑΣ.'Σ"} {
+		for _, lang := range []language.Tag{language.Und, language.Dutch} {
+			c := Title(lang)
+			want := c.String(src)
+			for i := 0; i <= len(src); i++ {
+				c.Reset()
+				dst := make([]byte, 4*len(src))
+				nDst, nSrc, err := c.Transform(dst, []byte(src[:i]), false)
+				if err != nil && err != transform.ErrShortSrc {
+					t.Fatalf("%q/%v/%d: unexpected error %v", src, lang, i, err)
+				}
+				n, _, err := c.Transform(dst[nDst:], []byte(src[nSrc:]), true)
+				if err != nil {
+					t.Fatalf("%q/%v/%d: unexpected error %v", src, lang, i, err)
+				}
+				if got := string(dst[:nDst+n]); got != want {
+					t.Errorf("%q/%v/%d: got %q; want %q", src, lang, i, got, want)
+				}
+			}
+		}
+	}
+}
+
 // minBufSize is the size of the buffer by which the casing operation in
 // this package are guaranteed to make progress.
 const minBufSize = norm.MaxSegmentSize

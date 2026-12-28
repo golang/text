@@ -461,8 +461,10 @@ func finalSigmaBody(c *context) bool {
 	// We need to do one more iteration after maxIgnorable, as a cased
 	// letter is not an ignorable and may modify the result.
 	wasMid := false
+	isMidWord := c.isMidWord
 	for i := 0; i < maxIgnorable+1; i++ {
 		if !c.next() {
+			c.isMidWord = isMidWord
 			return false
 		}
 		if !c.info.isCaseIgnorable() {
