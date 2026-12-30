@@ -310,7 +310,8 @@ func scientificVisibleDigits(r RoundingContext, d *Decimal) Digits {
 
 	// If a maximum number of integers is specified, the minimum must be 1
 	// and the exponent is grouped by this number (e.g. for engineering)
-	if maxInt > numInt {
+	grouped := maxInt > numInt
+	if grouped {
 		// Correct the exponent to reflect a single integer digit.
 		numInt = 1
 		// engineering
@@ -330,7 +331,11 @@ func scientificVisibleDigits(r RoundingContext, d *Decimal) Digits {
 	if maxFrac := int(r.MaxFractionDigits); maxFrac >= 0 && numInt+maxFrac < p {
 		p = numInt + maxFrac
 	}
+	e := n.Exp
 	n.round(r.Mode, p)
+	if grouped && n.Exp != e {
+		numInt = numInt%maxInt + 1
+	}
 
 	n.Comma = uint8(numInt)
 	n.End = int32(len(n.Digits))

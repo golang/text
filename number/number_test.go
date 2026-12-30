@@ -155,6 +155,10 @@ func TestFormatter(t *testing.T) {
 		f:    Engineering(1234.5, Precision(2)),
 		want: "1.2×10³",
 	}, {
+		desc: "engineering precision carry",
+		f:    Engineering(999, Precision(2)),
+		want: "1×10³",
+	}, {
 		desc: "percent",
 		f:    Percent(0.12),
 		want: "12%",
