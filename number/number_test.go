@@ -127,6 +127,14 @@ func TestFormatter(t *testing.T) {
 		f:    Decimal(1234.567, Scale(2)),
 		want: "1,234.57",
 	}, {
+		desc: "precision carry",
+		f:    Decimal(99.995, Precision(2)),
+		want: "100",
+	}, {
+		desc: "precision carry integer",
+		f:    Decimal(999, Precision(2)),
+		want: "1,000",
+	}, {
 		desc: "scientific",
 		f:    Scientific(3.00),
 		want: "3×10⁰",

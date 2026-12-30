@@ -251,6 +251,13 @@ func TestAppendDecimal(t *testing.T) {
 			"12345": "12340",
 		},
 	}, {
+		pattern: "@@@",
+		test: pairs{
+			"999.6": "1000",
+			"99.95": "100",
+			".9996": "1.00",
+		},
+	}, {
 		pattern: "@@@@",
 		test: pairs{
 			"1":     "1.000",

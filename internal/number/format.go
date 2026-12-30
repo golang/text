@@ -191,7 +191,9 @@ func decimalVisibleDigits(r RoundingContext, d *Decimal) Digits {
 			p = 0
 		}
 	}
+	e := n.Exp
 	n.round(r.Mode, p)
+	exp += n.Exp - e
 
 	// set End (trailing zeros)
 	n.End = int32(len(n.Digits))
